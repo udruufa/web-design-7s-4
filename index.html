@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>ROBO-platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div id="splash" class="splash" role="status">
+        <div id="preloader">
+            <img class="light-frame" src="assets/img/frame1-light.svg" alt="Загрузка...">
+            <img class="light-frame" src="assets/img/frame2-light.svg" alt="Загрузка...">
+            <img class="light-frame" src="assets/img/frame3-light.svg" alt="Загрузка...">
+            <img class="light-frame" src="assets/img/frame4-light.svg" alt="Загрузка...">
+
+            <img class="dark-frame" src="assets/img/frame1-dark.svg" alt="Загрузка...">
+            <img class="dark-frame" src="assets/img/frame2-dark.svg" alt="Загрузка...">
+            <img class="dark-frame" src="assets/img/frame3-dark.svg" alt="Загрузка...">
+            <img class="dark-frame" src="assets/img/frame4-dark.svg" alt="Загрузка...">
+        </div>
+        <h1>ROBO-platform</h1>
+        <p>Инициализация системы</p>
+        <div class="loading"><i></i></div><noscript>Включите JavaScript для запуска приложения.</noscript>
+    </div>
+    <header class="top">
+        <div class="brand">
+            <div>
+                <strong>ROBO<span>-platform</span></strong>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button id="theme" class="theme-toggle" type="button" role="switch" aria-checked="false"
+                aria-label="Тёмная тема">
+                <span class="theme-label" id="themeLabel" aria-hidden="true">Светлая тема</span>
+                <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
+            </button>
+        </div>
+    </header>
+    <main>
+        <section class="intro">
+            <div>
+                <p class="eyebrow">УПРАВЛЕНИЕ / РОБОТ-ДОСТАВЩИК</p>
+                <h1>Панель оператора<span>.</span></h1>
+            </div>
+            <div class="connection">
+                <i id="connectionDot" class="indicator"></i>
+                <span id="connectionText">Система активна</span>
+            </div>
+        </section>
+        <section class="stats" aria-label="Статистика робота">
+            <article class="panel-stat stat">
+                <div class="metric"><strong id="weight">0</strong><small> / 10 кг</small></div>
+                <div class="bar"><i id="weightBar"></i></div><small class="muted">Максимальная нагрузка 10 кг</small>
+            </article>
+            <article class="panel-stat stat status-panel">
+                <div class="status-value">
+                    <i id="statusDot" class="indicator"></i>
+                    <strong id="status">В ожидании груза</strong>
+                </div>
+                <small class="muted" id="statusHint">Готов к отправке</small>
+            </article>
+            <article class="panel-stat stat">
+                <div class="metric">
+                    <strong id="battery">100</strong>
+                    <small>%</small>
+                </div>
+                <div class="bar">
+                    <i id="batteryBar"></i>
+                </div><small class="muted" id="batteryHint">Батарея заряжена</small>
+            </article>
+            <article class="panel-stat stat">
+                <div class="metric">
+                    <strong id="speed">0</strong>
+                    <small> м/с</small>
+                </div>
+                <div class="bar">
+                    <i id="speedBar"></i>
+                </div>
+                <small class="muted" id="speedHint">Заданная скорость 0,8 м/с</small>
+            </article>
+
+        </section>
+        <section class="workspace">
+            <article class="panel map-panel">
+                <div class="panel-head">
+                    <div>
+                        <p class="eyebrow">// НАВИГАЦИЯ</p>
+                        <h2>Карта помещения</h2>
+                    </div><span class="tag">8 СТАНЦИЙ</span>
+                </div>
+                <div class="map-stage" id="mapStage">
+                    <svg class="floor-map" id="mapSvg" viewBox="0 0 679 250" xmlns="http://www.w3.org/2000/svg"
+                        role="img" aria-label="Интерактивная карта помещения с восемью станциями"
+                        preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <pattern id="floorTiles" width="10" height="10" patternUnits="userSpaceOnUse">
+                                <rect width="10" height="10" class="map-tile-fill" />
+                                <path d="M10 0H0V10" class="map-tile-line" />
+                            </pattern>
+                            <clipPath id="floorOutline">
+                                <path d="M16 16H662.5V233.5H104.5V196.5H16Z" />
+                            </clipPath>
+                        </defs>
+                        <!-- Всё содержимое карты лежит в одной группе: её transform меняется при масштабировании и перемещении. -->
+                        <g id="mapView">
+                        <!-- Заливка находится только внутри контура помещения; снаружи карта прозрачна. -->
+                        <path class="map-floor" d="M16 16H662.5V233.5H104.5V196.5H16Z" />
+                        <g clip-path="url(#floorOutline)" fill="url(#floorTiles)">
+                            <!-- Основная сеть проходов. -->
+                            <path d="M104.5 97.5H414.5V40H479V127H662.5V233.5H146V142.5H104.5Z" />
+                            <!-- Проход в верхнем правом помещении (область, отмеченная на референсе). -->
+                            <path d="M435 16H605V94.5H479V40H435Z" />
+                        </g>
+                        <!-- Сплошные блоки: контрастная заливка, обратная прежней цветовой схеме. -->
+                        <g class="map-blocked">
+                            <path d="M104.5 16V97.5H414.5V40V16H104.5Z" />
+                            <path d="M414.5 16V40H435V16H414.5Z" />
+                            <path d="M143.5 124H104.5V142.5H143.5V124Z" />
+                            <path d="M194 206V233.5H225.5V206H194Z" />
+                            <path d="M225.5 142.5H196.5V150.5H225.5V142.5Z" />
+                        </g>
+                        <path class="map-walls"
+                            d="M104.5 196.5V233.5H146M104.5 196.5H16V16H104.5M104.5 196.5V142.5M104.5 16V97.5M104.5 16H414.5M104.5 97.5V124M104.5 97.5H414.5V40M104.5 124H143.5V142.5M104.5 124V142.5M143.5 142.5H104.5M143.5 142.5H146V233.5M146 233.5H194M194 233.5V206H225.5M194 233.5H225.5M225.5 206V233.5M225.5 206V150.5M225.5 233.5H662.5V127M194 124H225.5V142.5M225.5 142.5H196.5V150.5H225.5M225.5 142.5V150.5M414.5 124H382.5V197.5H414.5M288.5 124H320M605 16H662.5V127M605 16V94.5M605 16H435M605 127H662.5M605 127V94.5M605 127H573.5M479 94.5V127H573.5M605 94.5H573.5M573.5 94.5V127M573.5 94.5H510.5M414.5 16V40M414.5 16H435M414.5 40H435V16" />
+                        <polyline id="routeLine" points="" />
+                        <g id="stationLayer" aria-label="Станции" />
+                        <g id="robot" class="robot-marker" pointer-events="none" aria-label="Робот">
+                            <circle class="robot-halo" r="12" />
+                            <circle class="robot-body" r="8.5" />
+                            <circle class="robot-eye" cx="-3" cy="-1.6" r="1.25" />
+                            <circle class="robot-eye" cx="3" cy="-1.6" r="1.25" />
+                            <path class="robot-mouth" d="M-2.4 2.1 Q0 4.1 2.4 2.1" />
+                        </g>
+                        </g>
+                    </svg>
+                    <div class="map-zoom" role="group" aria-label="Масштаб карты">
+                        <button type="button" id="zoomIn" aria-label="Приблизить карту">+</button>
+                        <button type="button" id="zoomOut" aria-label="Отдалить карту" disabled>−</button>
+                    </div>
+                    <div class="map-popup" id="popup" role="dialog" aria-labelledby="popupName" hidden>
+                        <div class="popup-head"><strong id="popupName"></strong><button id="popupClose"
+                                aria-label="Закрыть окно">×</button></div>
+                        <div class="popup-eta" id="popupEta"></div>
+                        <button class="primary" id="popupSend">Отправить</button>
+                    </div>
+                </div>
+                <div class="legend" aria-label="Легенда карты">
+                    <span><i class="station-key"></i> Станция</span>
+                    <span><i class="station-key current-key"></i> Текущая станция</span>
+                    <span><svg class="robot-key" viewBox="-10 -10 20 20" aria-hidden="true" focusable="false">
+                            <circle class="robot-body" r="8.5" />
+                            <circle class="robot-eye" cx="-3" cy="-1.6" r="1.25" />
+                            <circle class="robot-eye" cx="3" cy="-1.6" r="1.25" />
+                            <path class="robot-mouth" d="M-2.4 2.1 Q0 4.1 2.4 2.1" />
+                        </svg> Робот</span>
+                    <span><i class="route-key"></i> Маршрут</span>
+                </div>
+                <div class="trip-status" id="tripStatus" aria-label="Статус движения робота">
+                    <p class="trip-label" id="tripLabel">Робот на станции</p>
+                    <div class="trip-route">
+                        <strong class="trip-station" id="tripFrom">Станция 08</strong>
+                        <span class="trip-arrow" aria-hidden="true">→</span>
+                        <strong class="trip-station trip-station-end" id="tripTo">—</strong>
+                    </div>
+                    <div class="bar trip-bar" id="tripProgress" role="progressbar" aria-label="Прогресс маршрута"
+                        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="tripBar"></i></div>
+                    <div class="trip-caption">
+                        <span id="tripDone">Маршрут не задан</span>
+                        <span id="tripLeft"></span>
+                    </div>
+                    <dl class="trip-metrics">
+                        <div>
+                            <dt>Расстояние</dt>
+                            <dd id="tripDistance">—</dd>
+                        </div>
+                        <div>
+                            <dt>Время в пути</dt>
+                            <dd id="tripElapsed">—</dd>
+                        </div>
+                        <div>
+                            <dt>Скорость</dt>
+                            <dd id="tripSpeed">—</dd>
+                        </div>
+                    </dl>
+                </div>
+            </article>
+            <article class="panel stations-panel">
+                <div class="panel-head">
+                    <div>
+                        <p class="eyebrow">// ДОСТАВКА</p>
+                        <h2>Станции</h2>
+                    </div>
+                    <!-- <span class="count">08</span> -->
+                </div>
+                <p class="muted station-intro">Выберите станцию на карте или в списке</p>
+                <div id="stationList"></div>
+            </article>
+        </section>
+        <section class="bottom-grid">
+            <article class="panel control-panel">
+                <div class="panel-head">
+                    <div>
+                        <p class="eyebrow">// КОНТРОЛЬ</p>
+                        <h2>Управление роботом</h2>
+                    </div>
+                    <button class="secondary" id="power">⏻ Выключить</button>
+                </div>
+                <div class="speed-control"><label for="speedInput">Заданная скорость <output id="speedOutput">0,8
+                            м/с</output></label><input id="speedInput" type="range" min="0.2" max="1.5" value="0.8"
+                        step="0.1"></div>
+                <div class="action-row"><button class="secondary" id="stop">■ Остановить</button><button
+                        class="secondary" id="resetError">↻ Сброс ошибки</button></div>
+                <details>
+                    <summary>Диагностика симуляции</summary>
+                    <div class="action-row"><button class="secondary" id="simulateError">Симулировать
+                            ошибку</button><button class="secondary" id="simulateCrash">Симулировать
+                            столкновение</button></div>
+                </details>
+            </article>
+            <article class="panel radio-panel">
+                <div class="panel-head">
+                    <div>
+                        <p class="eyebrow">// АУДИО</p>
+                        <h2>ROBO radio</h2>
+                    </div>
+                </div>
+                <div class="track-list" id="trackList"><button class="track" data-track="0">PoPiPo</button><button
+                        class="track" data-track="1">Spider-Man</button><button class="track" data-track="2">Star
+                        Wars</button><button class="track" data-track="3">Bad Apple!!</button></div>
+                <div class="audio-progress">
+                    <div class="audio-time"><span id="audioElapsed">0:00</span><span>0:10</span></div><progress
+                        id="audioProgress" max="10" value="0" aria-label="Прогресс мелодии"></progress>
+                </div>
+                <div class="volume"><label for="volume">Громкость <output id="volumeOutput">35%</output></label><input
+                        id="volume" type="range" min="0" max="1" step="0.01" value="0.35"></div>
+            </article>
+        </section>
+        <footer><span>ROBO-platform</span><span id="saveInfo">Состояние сохраняется на
+                устройстве</span><span>&copy; nlo-club</span></footer>
+    </main>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <!-- Встроенный ES-модуль приложения. -->
+
+    <script type="module">
+        // Координаты центров станций. Каждый маркер находится на клетчатом покрытии,
+        // с безопасным отступом от стен и сплошных помещений.
+        const stations = [
+            { id: 1, x: 164, y: 118, name: 'Станция 01' },
+            { id: 2, x: 166, y: 180, name: 'Станция 02' },
+            { id: 3, x: 246, y: 180, name: 'Станция 03' },
+            { id: 4, x: 360, y: 180, name: 'Станция 04' },
+            { id: 5, x: 458, y: 110, name: 'Станция 05' },
+            { id: 6, x: 520, y: 70, name: 'Станция 06' },
+            { id: 7, x: 642, y: 160, name: 'Станция 07' },
+            { id: 8, x: 642, y: 212, name: 'Станция 08' }
+        ];
+        const floorAreas = [
+            [[104.5, 97.5], [414.5, 97.5], [414.5, 40], [479, 40], [479, 127], [662.5, 127], [662.5, 233.5], [146, 233.5], [146, 142.5], [104.5, 142.5]],
+            [[435, 16], [605, 16], [605, 94.5], [479, 94.5], [479, 40], [435, 40]]
+        ];
+        const blockedAreas = [
+            [[104.5, 16], [414.5, 16], [414.5, 97.5], [104.5, 97.5]],
+            [[414.5, 16], [435, 16], [435, 40], [414.5, 40]],
+            [[104.5, 124], [143.5, 124], [143.5, 142.5], [104.5, 142.5]],
+            [[194, 206], [225.5, 206], [225.5, 233.5], [194, 233.5]],
+            [[196.5, 142.5], [225.5, 142.5], [225.5, 150.5], [196.5, 150.5]]
+        ];
+        const $ = id => document.getElementById(id);
+        const ns = 'http://www.w3.org/2000/svg';
+        const GRID_STEP = 2;
+        const GRID_COLS = Math.floor(678 / GRID_STEP) + 1;
+        const GRID_ROWS = Math.floor(248 / GRID_STEP) + 1;
+        const GRID_SIZE = GRID_COLS * GRID_ROWS;
+        const ROUTE_CLEARANCE = 7;
+        const STATION_SIZE = 26;
+        const STATION_HALF = STATION_SIZE / 2;
+        const STATION_KEEP_OUT = 19;
+        const METERS_PER_UNIT = .025;   // масштаб карты: 1 единица SVG = 2,5 см
+        const UNIT_MS = 'м/\u2060с';     // «м/с» без разрыва строки внутри единицы
+        const routeCache = new Map();
+        const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        function station(id) { return stations.find(item => item.id === id); }
+
+        function pointInPolygon(x, y, polygon) {
+            let inside = false;
+            for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+                const [xi, yi] = polygon[i], [xj, yj] = polygon[j];
+                const crosses = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+                if (crosses) inside = !inside;
+            }
+            return inside;
+        }
+        function polygonSegments(polygons) {
+            const result = [];
+            for (const polygon of polygons) {
+                for (let i = 0; i < polygon.length; i++) result.push([polygon[i], polygon[(i + 1) % polygon.length]]);
+            }
+            return result;
+        }
+        function parseOrthogonalPath(pathData) {
+            const tokens = pathData.match(/[A-Za-z]|[-+]?(?:\d*\.\d+|\d+\.?\d*)/g) || [];
+            const result = [];
+            let index = 0, command = null, current = [0, 0];
+            while (index < tokens.length) {
+                if (/^[A-Za-z]$/.test(tokens[index])) command = tokens[index++];
+                if (command === 'M' || command === 'L') {
+                    const next = [Number(tokens[index++]), Number(tokens[index++])];
+                    if (command === 'L') result.push([current, next]);
+                    current = next;
+                    if (command === 'M') command = 'L';
+                } else if (command === 'H') {
+                    const next = [Number(tokens[index++]), current[1]];
+                    result.push([current, next]); current = next;
+                } else if (command === 'V') {
+                    const next = [current[0], Number(tokens[index++])];
+                    result.push([current, next]); current = next;
+                } else {
+                    throw new Error(`Неподдерживаемая команда стены: ${command}`);
+                }
+            }
+            return result;
+        }
+        function pointSegmentDistance(x, y, a, b) {
+            const dx = b[0] - a[0], dy = b[1] - a[1];
+            const length2 = dx * dx + dy * dy;
+            const t = length2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / length2)) : 0;
+            return Math.hypot(x - (a[0] + dx * t), y - (a[1] + dy * t));
+        }
+        const wallSegments = parseOrthogonalPath(document.querySelector('.map-walls').getAttribute('d'));
+        const blockedSegments = polygonSegments(blockedAreas);
+        function pointIsWalkable(x, y, clearance = ROUTE_CLEARANCE) {
+            if (!floorAreas.some(polygon => pointInPolygon(x, y, polygon))) return false;
+            if (blockedAreas.some(polygon => pointInPolygon(x, y, polygon))) return false;
+            for (const [a, b] of wallSegments) if (pointSegmentDistance(x, y, a, b) < clearance) return false;
+            for (const [a, b] of blockedSegments) if (pointSegmentDistance(x, y, a, b) < clearance) return false;
+            return true;
+        }
+        const walkGrid = new Uint8Array(GRID_SIZE);
+        for (let gy = 0; gy < GRID_ROWS; gy++) {
+            for (let gx = 0; gx < GRID_COLS; gx++) {
+                const x = gx * GRID_STEP, y = gy * GRID_STEP;
+                walkGrid[gy * GRID_COLS + gx] = pointIsWalkable(x, y) ? 1 : 0;
+            }
+        }
+        function validateStationFootprints() {
+            for (const item of stations) {
+                for (let dy = -STATION_HALF; dy <= STATION_HALF; dy += GRID_STEP) {
+                    for (let dx = -STATION_HALF; dx <= STATION_HALF; dx += GRID_STEP) {
+                        if (!pointIsWalkable(item.x + dx, item.y + dy, ROUTE_CLEARANCE)) {
+                            throw new Error(`${item.name} выходит за клетчатую зону или пересекает стену`);
+                        }
+                    }
+                }
+            }
+        }
+        validateStationFootprints();
+
+        // Маска квадратов станций: A* не может прокладывать путь через посторонние станции.
+        const stationMask = new Uint8Array(GRID_SIZE);
+        for (const item of stations) {
+            const bit = 1 << (item.id - 1);
+            const minX = Math.max(0, Math.floor((item.x - STATION_KEEP_OUT) / GRID_STEP));
+            const maxX = Math.min(GRID_COLS - 1, Math.ceil((item.x + STATION_KEEP_OUT) / GRID_STEP));
+            const minY = Math.max(0, Math.floor((item.y - STATION_KEEP_OUT) / GRID_STEP));
+            const maxY = Math.min(GRID_ROWS - 1, Math.ceil((item.y + STATION_KEEP_OUT) / GRID_STEP));
+            for (let gy = minY; gy <= maxY; gy++) for (let gx = minX; gx <= maxX; gx++) {
+                if (Math.abs(gx * GRID_STEP - item.x) < STATION_KEEP_OUT && Math.abs(gy * GRID_STEP - item.y) < STATION_KEEP_OUT) {
+                    stationMask[gy * GRID_COLS + gx] |= bit;
+                }
+            }
+        }
+
+        class MinHeap {
+            constructor() { this.items = []; }
+            push(item) {
+                const items = this.items; items.push(item);
+                let i = items.length - 1;
+                while (i > 0) {
+                    const parent = (i - 1) >> 1;
+                    if (items[parent].score <= item.score) break;
+                    items[i] = items[parent]; i = parent;
+                }
+                items[i] = item;
+            }
+            pop() {
+                const items = this.items;
+                if (!items.length) return null;
+                const first = items[0], last = items.pop();
+                if (items.length) {
+                    let i = 0;
+                    while (true) {
+                        let child = i * 2 + 1;
+                        if (child >= items.length) break;
+                        if (child + 1 < items.length && items[child + 1].score < items[child].score) child++;
+                        if (items[child].score >= last.score) break;
+                        items[i] = items[child]; i = child;
+                    }
+                    items[i] = last;
+                }
+                return first;
+            }
+        }
+        const neighbors = [
+            [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+            [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]
+        ];
+        function compressPath(path) {
+            if (path.length < 3) return path;
+            const result = [path[0]];
+            for (let i = 1; i < path.length - 1; i++) {
+                const a = result[result.length - 1], b = path[i], c = path[i + 1];
+                const abx = b.x - a.x, aby = b.y - a.y, bcx = c.x - b.x, bcy = c.y - b.y;
+                if (abx * bcy - aby * bcx === 0 && abx * bcx + aby * bcy > 0) continue;
+                result.push(b);
+            }
+            result.push(path[path.length - 1]);
+            return result;
+        }
+        function routeIsSafe(path, startId, endId) {
+            for (let i = 1; i < path.length; i++) {
+                const a = path[i - 1], b = path[i], samples = Math.max(1, Math.ceil(distance(a, b) / 1.5));
+                for (let j = 0; j <= samples; j++) {
+                    const t = j / samples, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+                    if (!pointIsWalkable(x, y, ROUTE_CLEARANCE - .2)) return false;
+                    for (const other of stations) {
+                        if (other.id === startId || other.id === endId) continue;
+                        if (Math.abs(x - other.x) < STATION_KEEP_OUT && Math.abs(y - other.y) < STATION_KEEP_OUT) return false;
+                    }
+                }
+            }
+            return true;
+        }
+        function findRoute(startId, endId) {
+            const start = station(startId), end = station(endId);
+            if (!start || !end) return null;
+            if (startId === endId) return [{ x: start.x, y: start.y }];
+            const sx = start.x / GRID_STEP, sy = start.y / GRID_STEP;
+            const ex = end.x / GRID_STEP, ey = end.y / GRID_STEP;
+            const startIndex = sy * GRID_COLS + sx, endIndex = ey * GRID_COLS + ex;
+            const allowedStationBits = 0xff ^ (1 << (startId - 1)) ^ (1 << (endId - 1));
+            const canUse = (x, y) => {
+                if (x < 0 || y < 0 || x >= GRID_COLS || y >= GRID_ROWS) return false;
+                const index = y * GRID_COLS + x;
+                return walkGrid[index] === 1 && (stationMask[index] & allowedStationBits) === 0;
+            };
+            if (!canUse(sx, sy) || !canUse(ex, ey)) return null;
+            const gScore = new Float32Array(GRID_SIZE); gScore.fill(Infinity);
+            const previous = new Int32Array(GRID_SIZE); previous.fill(-1);
+            const closed = new Uint8Array(GRID_SIZE);
+            const open = new MinHeap();
+            gScore[startIndex] = 0;
+            open.push({ index: startIndex, score: Math.hypot(ex - sx, ey - sy), cost: 0 });
+            while (open.items.length) {
+                const current = open.pop(), index = current.index;
+                if (closed[index] || current.cost > gScore[index] + 1e-4) continue;
+                if (index === endIndex) {
+                    const path = [];
+                    let cursor = endIndex;
+                    while (cursor !== -1) {
+                        path.push({ x: (cursor % GRID_COLS) * GRID_STEP, y: Math.floor(cursor / GRID_COLS) * GRID_STEP });
+                        if (cursor === startIndex) break;
+                        cursor = previous[cursor];
+                    }
+                    if (path[path.length - 1].x !== start.x || path[path.length - 1].y !== start.y) return null;
+                    const compressed = compressPath(path.reverse());
+                    return routeIsSafe(compressed, startId, endId) ? compressed : null;
+                }
+                closed[index] = 1;
+                const cx = index % GRID_COLS, cy = Math.floor(index / GRID_COLS);
+                for (const [dx, dy, stepCost] of neighbors) {
+                    const nx = cx + dx, ny = cy + dy;
+                    if (!canUse(nx, ny)) continue;
+                    // Запрещаем срезать угол по диагонали около стен и блоков.
+                    if (dx && dy && (!canUse(cx + dx, cy) || !canUse(cx, cy + dy))) continue;
+                    const nextIndex = ny * GRID_COLS + nx;
+                    if (closed[nextIndex]) continue;
+                    const candidate = gScore[index] + stepCost;
+                    if (candidate + 1e-4 >= gScore[nextIndex]) continue;
+                    previous[nextIndex] = index;
+                    gScore[nextIndex] = candidate;
+                    const heuristic = Math.hypot(ex - nx, ey - ny);
+                    open.push({ index: nextIndex, cost: candidate, score: candidate + heuristic });
+                }
+            }
+            return null;
+        }
+        function shortestPath(startId, endId) {
+            const key = `${startId}-${endId}`;
+            if (routeCache.has(key)) return routeCache.get(key);
+            const path = findRoute(startId, endId);
+            routeCache.set(key, path);
+            routeCache.set(`${endId}-${startId}`, path ? path.slice().reverse() : null);
+            return path;
+        }
+        function pathLength(path) { return path.slice(1).reduce((sum, point, index) => sum + distance(path[index], point), 0); }
+        function positionAt(path, fraction) {
+            if (fraction <= 0) return { ...path[0] };
+            if (fraction >= 1) return { ...path[path.length - 1] };
+            let remaining = pathLength(path) * fraction;
+            for (let i = 1; i < path.length; i++) {
+                const a = path[i - 1], b = path[i], segment = distance(a, b);
+                if (segment && remaining <= segment) {
+                    const t = remaining / segment;
+                    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+                }
+                remaining -= segment;
+            }
+            return { ...path[path.length - 1] };
+        }
+        function nearestStation(point) {
+            return stations.reduce((best, item) => distance(point, item) < distance(point, best) ? item : best, stations[0]);
+        }
+        try { init(); } catch (error) {
+            console.error(error);
+            $('splash').querySelector('p').textContent = 'Ошибка запуска: ' + error.message;
+            $('splash').querySelector('.loading').hidden = true;
+        }
+
+        function init() {
+            const KEY = 'robo-platform.v5';
+            const STATUS = { off: 'Выключен', idle: 'В ожидании груза', moving: 'Доставляет', error: 'Ошибка', crash: 'Врезался', singing: 'Поет' };
+            const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+            const finite = (n, fallback) => Number.isFinite(n) ? n : fallback;
+            const fmt = n => Number(n.toFixed(1)).toLocaleString('ru-RU');
+            const validPoint = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= 679 && p.y >= 0 && p.y <= 250;
+            function fresh() {
+                const initial = station(8);
+                return { version: 5, power: true, status: 'idle', stationId: 8, position: { x: initial.x, y: initial.y }, weight: 0, battery: 100, speed: .8, theme: 'light', volume: .35, trip: null };
+            }
+            function load() {
+                const defaults = fresh();
+                try {
+                    const raw = localStorage.getItem(KEY) || localStorage.getItem('robo-platform.v4') || localStorage.getItem('robo-platform.v3') || localStorage.getItem('robo-platform.v2');
+                    if (!raw) return defaults;
+                    const saved = JSON.parse(raw);
+                    const power = !!saved.power;
+                    const stationId = stations.some(item => item.id === saved.stationId) ? saved.stationId : (saved.position && Number.isFinite(saved.position.x) && Number.isFinite(saved.position.y) ? nearestStation(saved.position).id : defaults.stationId);
+                    const result = {
+                        ...defaults,
+                        power,
+                        status: !power ? 'off' : ['error', 'crash'].includes(saved.status) ? saved.status : 'idle',
+                        stationId,
+                        weight: clamp(finite(saved.weight, 0), 0, 10),
+                        battery: clamp(finite(saved.battery, 100), 0, 100),
+                        speed: clamp(finite(saved.speed, .8), .2, 1.5),
+                        theme: saved.theme === 'dark' ? 'dark' : 'light',
+                        volume: clamp(finite(saved.volume, .35), 0, 1)
+                    };
+                    // Старые сохранённые маршруты могли пересекать стены. После обновления
+                    // робот восстанавливается на ближайшей известной станции, а маршруты строятся заново.
+                    result.trip = null;
+                    result.stationId = stationId;
+                    const point = station(stationId);
+                    result.position = { x: point.x, y: point.y };
+                    if (!power) result.status = 'off';
+                    return result;
+                } catch { return defaults; }
+            }
+            const s = load();
+            // Вид карты: масштаб k и сдвиг (x, y) в единицах viewBox. Не сохраняется между сеансами.
+            const MAP_W = 679, MAP_H = 250, MAP_MAX_ZOOM = 5;
+            const mapView = { k: 1, x: 0, y: 0 };
+            let selected = null, toastTimer = 0, lastUiUpdate = 0, lastSave = 0;
+            const rows = new Map(), markers = new Map();
+            const trackButtons = [...document.querySelectorAll('.track')];
+            const AUDIO_DURATION = 10000;
+            let activeTrack = -1, audioStarted = 0;
+
+            function save() {
+                try {
+                    s.version = 5;
+                    localStorage.setItem(KEY, JSON.stringify(s));
+                    $('saveInfo').textContent = 'Состояние сохраняется на устройстве';
+                } catch { $('saveInfo').textContent = 'Хранилище недоступно: позиция не сохранится'; }
+            }
+            function notify(message) {
+                $('toast').textContent = message;
+                $('toast').hidden = false;
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => $('toast').hidden = true, 4000);
+            }
+            const canSend = () => s.power && s.status === 'idle' && s.battery > 0 && !s.trip && !!station(s.stationId);
+            const eta = seconds => {
+                if (!Number.isFinite(seconds)) return '—';
+                if (seconds <= 0) return 'На месте';
+                const total = Math.ceil(seconds);
+                return total < 60 ? `~ ${total} сек` : `~ ${Math.floor(total / 60)} мин ${total % 60} сек`;
+            };
+            function getPath(targetId) {
+                if (!station(s.stationId) || !station(targetId)) return null;
+                return shortestPath(s.stationId, targetId);
+            }
+            function estimate(targetId) {
+                if (s.trip) {
+                    if (s.trip.targetId === targetId) return `В пути · ${eta((s.trip.startedAt + s.trip.duration - Date.now()) / 1000)}`;
+                    return 'После текущей доставки';
+                }
+                if (s.stationId === targetId) return 'Робот на станции';
+                const path = getPath(targetId);
+                return path ? eta(pathLength(path) * METERS_PER_UNIT / s.speed) : 'Нет маршрута';
+            }
+            function positionPopup() {
+                if (selected === null || $('popup').hidden) return;
+                const point = station(selected), stageRect = $('mapStage').getBoundingClientRect(), svgRect = $('mapSvg').getBoundingClientRect();
+                const on = stationOnScreen(point);
+                const x = svgRect.left - stageRect.left + on.x / MAP_W * svgRect.width;
+                const y = svgRect.top - stageRect.top + on.y / MAP_H * svgRect.height;
+                const popup = $('popup'), width = popup.offsetWidth, height = popup.offsetHeight, gap = 12;
+                let left = x + gap, top = y - height / 2;
+                if (left + width > stageRect.width - 4) left = x - width - gap;
+                if (left < 4) left = x + 12;
+                left = clamp(left, 4, Math.max(4, stageRect.width - width - 4));
+                top = clamp(top, 4, Math.max(4, stageRect.height - height - 4));
+                popup.style.left = `${left}px`;
+                popup.style.top = `${top}px`;
+            }
+            // На телефоне карта сжимается, и квадрат станции становится меньше пальца.
+            // Зону нажатия увеличиваем (до 60 единиц, чтобы соседние станции не перекрывались).
+            const hitRects = [];
+            function updateHitAreas() {
+                const scale = ($('mapSvg').getBoundingClientRect().width / MAP_W || 1) * mapView.k;
+                const side = clamp(44 / scale, 38, 60);
+                for (const hit of hitRects) {
+                    hit.setAttribute('x', String(-side / 2)); hit.setAttribute('y', String(-side / 2));
+                    hit.setAttribute('width', String(side)); hit.setAttribute('height', String(side));
+                }
+            }
+            function showPopup(id) { selected = id; render(); $('popupSend').focus({ preventScroll: true }); }
+            function closePopup() { selected = null; render(); }
+
+            for (const item of stations) {
+                const marker = document.createElementNS(ns, 'g');
+                marker.classList.add('map-station');
+                marker.setAttribute('transform', `translate(${item.x} ${item.y})`);
+                marker.setAttribute('tabindex', '0');
+                marker.setAttribute('role', 'button');
+                marker.setAttribute('aria-label', item.name);
+                const hit = document.createElementNS(ns, 'rect');
+                hit.setAttribute('class', 'station-hit'); hit.setAttribute('x', '-19'); hit.setAttribute('y', '-19');
+                hit.setAttribute('width', '38'); hit.setAttribute('height', '38'); hit.setAttribute('rx', '8');
+                const dot = document.createElementNS(ns, 'rect');
+                dot.setAttribute('class', 'station-dot'); dot.setAttribute('x', String(-STATION_HALF)); dot.setAttribute('y', String(-STATION_HALF));
+                dot.setAttribute('width', String(STATION_SIZE)); dot.setAttribute('height', String(STATION_SIZE)); dot.setAttribute('rx', '6');
+                const label = document.createElementNS(ns, 'text');
+                label.setAttribute('class', 'station-label'); label.setAttribute('x', '0'); label.setAttribute('y', '.5');
+                label.textContent = String(item.id).padStart(2, '0');
+                hitRects.push(hit);
+                marker.append(hit, dot, label);
+                marker.addEventListener('click', () => showPopup(item.id));
+                marker.addEventListener('focus', () => { if (marker.matches(':focus-visible')) revealStation(item); });
+                marker.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showPopup(item.id); }
+                });
+                $('stationLayer').append(marker);
+                markers.set(item.id, marker);
+
+                const row = document.createElement('div'); row.className = 'station-row';
+                const number = document.createElement('span'); number.className = 'station-number'; number.textContent = String(item.id).padStart(2, '0');
+                const info = document.createElement('div'); info.className = 'station-info';
+                const name = document.createElement('strong'); name.textContent = item.name;
+                const desc = document.createElement('small'); info.append(name, desc);
+                const button = document.createElement('button'); button.className = 'send'; button.textContent = 'Отправить';
+                button.setAttribute('aria-label', `Отправить робота: ${item.name}`);
+                button.addEventListener('click', () => send(item.id));
+                row.append(number, info, button); $('stationList').append(row);
+                rows.set(item.id, { row, desc, button });
+            }
+
+            // ───────── Масштабирование и перемещение карты ─────────
+            const mapStage = $('mapStage'), mapSvg = $('mapSvg'), mapGroup = $('mapView');
+            const zoomInBtn = $('zoomIn'), zoomOutBtn = $('zoomOut');
+            function stationOnScreen(point) {
+                return { x: mapView.k * point.x + mapView.x, y: mapView.k * point.y + mapView.y };
+            }
+            function applyMapView() {
+                if (mapView.k < 1.03) mapView.k = 1;                    // у границы «прилипаем» к исходному виду
+                mapView.k = clamp(mapView.k, 1, MAP_MAX_ZOOM);
+                // Карта всегда закрывает всю область просмотра: за её край уехать нельзя.
+                mapView.x = clamp(mapView.x, MAP_W * (1 - mapView.k), 0);
+                mapView.y = clamp(mapView.y, MAP_H * (1 - mapView.k), 0);
+                mapGroup.setAttribute('transform', `translate(${mapView.x.toFixed(2)} ${mapView.y.toFixed(2)}) scale(${mapView.k.toFixed(4)})`);
+                const zoomed = mapView.k > 1;
+                mapStage.classList.toggle('zoomed', zoomed);
+                zoomOutBtn.disabled = !zoomed;
+                zoomInBtn.disabled = mapView.k >= MAP_MAX_ZOOM - .001;
+                updateHitAreas();
+                if (selected !== null) {
+                    const on = stationOnScreen(station(selected));
+                    if (on.x < 0 || on.x > MAP_W || on.y < 0 || on.y > MAP_H) closePopup(); else positionPopup();
+                }
+            }
+            // Экранные координаты → единицы viewBox карты (с учётом letterbox) и пикселей в одной единице.
+            function clientToMap(clientX, clientY) {
+                const ctm = mapSvg.getScreenCTM();
+                if (!ctm) return null;
+                const point = mapSvg.createSVGPoint();
+                point.x = clientX; point.y = clientY;
+                const local = point.matrixTransform(ctm.inverse());
+                return { x: local.x, y: local.y, pxPerUnit: ctm.a };
+            }
+            // Точка карты под (fromX, fromY) оказывается под (toX, toY) при новом масштабе.
+            function zoomAround(newK, fromX, fromY, toX = fromX, toY = fromY) {
+                const mx = (fromX - mapView.x) / mapView.k, my = (fromY - mapView.y) / mapView.k;
+                mapView.k = clamp(newK, 1, MAP_MAX_ZOOM);
+                mapView.x = toX - mx * mapView.k;
+                mapView.y = toY - my * mapView.k;
+                applyMapView();
+            }
+            function revealStation(item) {
+                const on = stationOnScreen(item), margin = STATION_HALF + 8;
+                if (on.x < margin) mapView.x += margin - on.x; else if (on.x > MAP_W - margin) mapView.x -= on.x - (MAP_W - margin);
+                if (on.y < margin) mapView.y += margin - on.y; else if (on.y > MAP_H - margin) mapView.y -= on.y - (MAP_H - margin);
+                applyMapView();
+            }
+
+            const pointers = new Map();      // активные касания: pointerId → { x, y, startX, startY }
+            let dragging = false, pinchPrev = null, suppressClick = false, suppressTimer = 0;
+            const activePair = () => { const list = [...pointers.values()]; return list.length >= 2 ? [list[0], list[1]] : null; };
+            const pairState = (a, b) => ({ dist: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+            function capture(id) { try { mapStage.setPointerCapture(id); } catch { /* касание уже закончилось */ } }
+
+            mapStage.addEventListener('pointerdown', event => {
+                if (event.pointerType === 'mouse' && event.button !== 0) return;
+                // Касание, начатое на кнопках масштаба или на окне станции, не двигает карту одним пальцем,
+                // но участвует в щипке: на телефоне палец легко попадает рядом с кнопкой.
+                pointers.set(event.pointerId, {
+                    x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY,
+                    inert: !!event.target.closest('.map-popup, .map-zoom'),
+                    threshold: event.pointerType === 'mouse' ? 4 : 10      // палец при нажатии «дрожит» сильнее мыши
+                });
+                const pair = activePair();
+                if (pair) {                                  // второй палец: начинается щипок
+                    pinchPrev = pairState(pair[0], pair[1]);
+                    dragging = true;
+                    mapStage.classList.add('panning');
+                    for (const id of pointers.keys()) capture(id);
+                }
+            });
+            mapStage.addEventListener('pointermove', event => {
+                const pointer = pointers.get(event.pointerId);
+                if (!pointer) return;
+                let prevX = pointer.x, prevY = pointer.y;
+                pointer.x = event.clientX; pointer.y = event.clientY;
+                const pair = activePair();
+                if (pair) {
+                    const now = pairState(pair[0], pair[1]);
+                    if (pinchPrev && pinchPrev.dist > 0 && now.dist > 0) {
+                        const from = clientToMap(pinchPrev.x, pinchPrev.y), to = clientToMap(now.x, now.y);
+                        if (from && to) zoomAround(mapView.k * now.dist / pinchPrev.dist, from.x, from.y, to.x, to.y);
+                    }
+                    pinchPrev = now;
+                    return;
+                }
+                if (!dragging) {
+                    if (pointer.inert || Math.hypot(pointer.x - pointer.startX, pointer.y - pointer.startY) < pointer.threshold) return;
+                    dragging = true;                         // это перетаскивание, а не нажатие на станцию
+                    mapStage.classList.add('panning');
+                    capture(event.pointerId);
+                    prevX = pointer.startX; prevY = pointer.startY;
+                }
+                const at = clientToMap(pointer.x, pointer.y);
+                if (!at) return;
+                mapView.x += (pointer.x - prevX) / at.pxPerUnit;
+                mapView.y += (pointer.y - prevY) / at.pxPerUnit;
+                applyMapView();
+            });
+            function endPointer(event) {
+                if (!pointers.delete(event.pointerId)) return;
+                try { mapStage.releasePointerCapture(event.pointerId); } catch { /* уже отпущено */ }
+                const pair = activePair();
+                if (pair) pinchPrev = pairState(pair[0], pair[1]);
+                else {
+                    pinchPrev = null;
+                    // Оставшийся после щипка палец продолжает двигать карту без скачка.
+                    for (const pointer of pointers.values()) { pointer.startX = pointer.x; pointer.startY = pointer.y; }
+                }
+                if (!pointers.size) {
+                    mapStage.classList.remove('panning');
+                    if (dragging) {                          // жест не должен срабатывать как клик по станции или по пустому месту
+                        suppressClick = true;
+                        clearTimeout(suppressTimer);
+                        suppressTimer = setTimeout(() => { suppressClick = false; }, 80);
+                    }
+                    dragging = false;
+                }
+            }
+            mapStage.addEventListener('pointerup', endPointer);
+            mapStage.addEventListener('pointercancel', endPointer);
+            mapStage.addEventListener('click', event => {
+                if (!suppressClick) return;
+                suppressClick = false; event.stopPropagation(); event.preventDefault();
+            }, true);
+            // Ctrl + колесо и щипок по тачпаду; обычная прокрутка страницы не перехватывается.
+            mapStage.addEventListener('wheel', event => {
+                if (!event.ctrlKey && !event.metaKey) return;
+                event.preventDefault();
+                const at = clientToMap(event.clientX, event.clientY);
+                if (at) zoomAround(mapView.k * Math.exp(-event.deltaY * .005), at.x, at.y);
+            }, { passive: false });
+            const ZOOM_STEP = 1.6;
+            zoomInBtn.addEventListener('click', () => zoomAround(mapView.k * ZOOM_STEP, MAP_W / 2, MAP_H / 2));
+            zoomOutBtn.addEventListener('click', () => zoomAround(mapView.k / ZOOM_STEP, MAP_W / 2, MAP_H / 2));
+
+            function renderAudio(elapsed = 0) {
+                trackButtons.forEach((button, index) => {
+                    button.classList.toggle('playing', index === activeTrack);
+                    button.setAttribute('aria-pressed', String(index === activeTrack));
+                    button.disabled = !s.power || ['error', 'crash'].includes(s.status);
+                });
+                $('audioProgress').value = elapsed / 1000;
+                $('audioElapsed').textContent = `0:${String(Math.floor(elapsed / 1000)).padStart(2, '0')}`;
+            }
+            function finishAudio(completed = false) {
+                activeTrack = -1;
+                renderAudio(completed ? AUDIO_DURATION : 0);
+            }
+            function updateAudio(now = Date.now()) {
+                if (activeTrack < 0) return;
+                const elapsed = Math.min(AUDIO_DURATION, Math.max(0, now - audioStarted));
+                if (elapsed >= AUDIO_DURATION) { finishAudio(true); render(); }
+                else renderAudio(elapsed);
+            }
+            function playTrack(index) {
+                if (!s.power || ['error', 'crash'].includes(s.status) || index === activeTrack) return;
+                finishAudio(false);
+                activeTrack = index;
+                audioStarted = Date.now();
+                renderAudio(0);
+                render();
+                // Локальная 10-секундная симуляция: файлы и внешние проигрыватели не открываются.
+            }
+            trackButtons.forEach((button, index) => button.addEventListener('click', () => playTrack(index)));
+
+            const pad2 = n => String(n).padStart(2, '0');
+            const clock = ms => { const t = Math.floor(Math.max(0, ms) / 1000); return `${pad2(Math.floor(t / 60))}:${pad2(t % 60)}`; };
+            function renderTrip() {
+                const trip = s.trip;
+                const fraction = trip ? clamp((Date.now() - trip.startedAt) / trip.duration, 0, 1) : 0;
+                const percent = Math.round(fraction * 100);
+                $('tripLabel').textContent = trip ? 'Маршрут выполняется' : 'Робот на станции';
+                $('tripFrom').textContent = trip ? station(trip.fromId).name : station(s.stationId)?.name || 'Не определена';
+                $('tripTo').textContent = trip ? station(trip.targetId).name : '—';
+                $('tripBar').style.width = `${percent}%`;
+                $('tripProgress').setAttribute('aria-valuenow', String(percent));
+                $('tripDone').textContent = trip ? `${percent}% пройдено` : 'Маршрут не задан';
+                $('tripLeft').textContent = trip ? `${100 - percent}% осталось` : '';
+                $('tripDistance').textContent = trip ? `${Math.round(pathLength(trip.path) * METERS_PER_UNIT)}\u00A0м` : '—';
+                $('tripElapsed').textContent = trip ? clock(Date.now() - trip.startedAt) : '—';
+                $('tripSpeed').textContent = trip ? `${fmt(s.speed)}\u00A0${UNIT_MS}` : '—';
+            }
+
+            function render() {
+                document.documentElement.dataset.theme = s.theme;
+                $('theme').setAttribute('aria-checked', String(s.theme === 'dark'));
+                $('themeLabel').textContent = s.theme === 'dark' ? 'Тёмная тема' : 'Светлая тема';
+                $('weight').textContent = fmt(s.weight); $('weightBar').style.width = `${s.weight * 10}%`;
+                $('battery').textContent = Math.round(s.battery); $('batteryBar').style.width = `${s.battery}%`;
+                $('batteryBar').classList.toggle('low', s.battery <= 20);
+                $('batteryHint').textContent = s.battery <= 0 ? 'Батарея разряжена' : s.battery <= 20 ? 'Низкий заряд' : s.battery >= 99 ? 'Батарея заряжена' : 'Доступный заряд';
+                $('speed').textContent = fmt(s.trip ? s.speed : 0); $('speedBar').style.width = `${s.trip ? s.speed / 1.5 * 100 : 0}%`;
+                $('speedHint').textContent = `Заданная скорость ${fmt(s.speed)}\u00A0${UNIT_MS}`;
+                const shownStatus = activeTrack >= 0 && s.power && !['error', 'crash'].includes(s.status) ? 'singing' : s.trip ? 'moving' : s.status;
+                $('status').textContent = STATUS[shownStatus]; $('statusDot').dataset.status = shownStatus;
+                $('connectionDot').dataset.status = s.trip ? 'moving' : s.status;
+                $('connectionText').textContent = s.power ? 'Система активна' : 'Система выключена';
+                $('statusHint').textContent = {
+                    off: 'Питание отключено', idle: s.battery > 0 ? 'Готов к отправке' : 'Батарея разряжена',
+                    moving: 'Выполняется маршрут', error: 'Требуется сброс ошибки', crash: 'Движение заблокировано', singing: 'Воспроизводит мелодию'
+                }[shownStatus];
+
+                for (const item of stations) {
+                    const here = !s.trip && s.stationId === item.id;
+                    const going = !!s.trip && s.trip.targetId === item.id;
+                    const { row, desc, button } = rows.get(item.id), marker = markers.get(item.id);
+                    row.classList.toggle('current', here); row.classList.toggle('selected', selected === item.id || going);
+                    marker.classList.toggle('current', here); marker.classList.toggle('selected', selected === item.id);
+                    marker.classList.toggle('destination', going);
+                    marker.setAttribute('aria-pressed', String(selected === item.id));
+                    marker.setAttribute('aria-label', `${item.name}${here ? ', робот на станции' : going ? ', пункт назначения' : ''}`);
+                    desc.textContent = here ? 'Робот находится здесь' : going ? 'Пункт назначения' : estimate(item.id);
+                    button.textContent = here ? 'На месте' : going ? 'В пути' : 'Отправить';
+                    button.disabled = here || going || !canSend() || !getPath(item.id);
+                }
+
+                const preview = s.trip ? s.trip.path : (selected !== null && canSend() && selected !== s.stationId ? getPath(selected) : null);
+                $('routeLine').setAttribute('points', preview ? preview.map(point => `${point.x},${point.y}`).join(' ') : '');
+                $('routeLine').classList.toggle('route-active', !!preview);
+                $('robot').removeAttribute('hidden');
+                const robotPosition = s.trip ? s.position : station(s.stationId);
+                if (robotPosition) $('robot').setAttribute('transform', `translate(${robotPosition.x} ${robotPosition.y})`);
+
+                renderTrip();
+
+                $('popup').hidden = selected === null;
+                if (selected !== null) {
+                    $('popupName').textContent = station(selected).name;
+                    $('popupEta').textContent = estimate(selected);
+                    $('popupSend').disabled = !canSend() || selected === s.stationId || !getPath(selected);
+                    $('popupSend').textContent = selected === s.stationId ? 'На месте' : 'Отправить';
+                    positionPopup();
+                }
+                $('speedInput').value = s.speed; $('speedInput').disabled = !!s.trip;
+                $('speedOutput').textContent = `${fmt(s.speed)}\u00A0${UNIT_MS}`;
+                $('power').textContent = s.power ? '⏻ Выключить' : '⏻ Включить';
+                $('stop').disabled = !s.trip;
+                $('resetError').disabled = !s.power || !['error', 'crash'].includes(s.status);
+                $('simulateError').disabled = !s.power; $('simulateCrash').disabled = !s.power;
+                renderAudio(activeTrack >= 0 ? Date.now() - audioStarted : 0);
+            }
+
+            function send(id) {
+                if (!canSend() || id === s.stationId) return;
+                const path = getPath(id);
+                if (!path || path.length < 2) { notify('Маршрут не найден'); return; }
+                const meters = pathLength(path) * METERS_PER_UNIT;
+                const drain = meters * .22;
+                if (s.battery < drain) { notify('Недостаточно заряда для доставки'); return; }
+                s.trip = {
+                    fromId: s.stationId, targetId: id, path,
+                    startedAt: Date.now(), duration: Math.max(1200, meters / s.speed * 1000),
+                    startBattery: s.battery, drain
+                };
+                s.stationId = null; s.status = 'moving'; selected = null;
+                save(); render(); notify(`Робот отправлен: ${station(id).name}`);
+            }
+            function updateTrip(now = Date.now(), announce = true) {
+                if (!s.trip) return;
+                const trip = s.trip, fraction = clamp((now - trip.startedAt) / trip.duration, 0, 1);
+                s.battery = clamp(trip.startBattery - trip.drain * fraction, 0, 100);
+                s.position = positionAt(trip.path, fraction);
+                if (fraction >= 1) {
+                    s.stationId = trip.targetId;
+                    s.position = { x: station(trip.targetId).x, y: station(trip.targetId).y };
+                    s.trip = null; s.status = 'idle'; save();
+                    if (announce) notify(`Робот прибыл: ${station(s.stationId).name}`);
+                }
+            }
+            function stopAtNearestStation(message) {
+                if (!s.trip) return;
+                updateTrip(Date.now(), false);
+                if (!s.trip) { render(); return; }
+                const trip = s.trip;
+                const fraction = clamp((Date.now() - trip.startedAt) / trip.duration, 0, 1);
+                const nearest = station(fraction < 0.5 ? trip.fromId : trip.targetId);
+                s.trip = null; s.stationId = nearest.id; s.position = { x: nearest.x, y: nearest.y }; s.status = 'idle';
+                save(); render(); if (message) notify(message);
+            }
+            function interrupt(status) {
+                if (['off', 'error', 'crash'].includes(status)) finishAudio(false);
+                if (s.trip) stopAtNearestStation('Движение прервано');
+                s.status = status; save(); render();
+            }
+
+            $('popupSend').addEventListener('click', () => { if (selected !== null) send(selected); });
+            $('popupClose').addEventListener('click', closePopup);
+            $('mapStage').addEventListener('click', event => { if (!event.target.closest('.map-station, .map-popup, .map-zoom')) closePopup(); });
+            document.addEventListener('keydown', event => { if (event.key === 'Escape' && selected !== null) closePopup(); });
+            window.addEventListener('resize', () => { updateHitAreas(); positionPopup(); });
+            $('theme').addEventListener('click', () => { s.theme = s.theme === 'light' ? 'dark' : 'light'; save(); render(); });
+            $('speedInput').addEventListener('input', event => { s.speed = Number(event.target.value); save(); render(); });
+            $('power').addEventListener('click', () => {
+                if (s.power) { s.power = false; interrupt('off'); }
+                else { s.power = true; s.status = 'idle'; save(); render(); }
+            });
+            $('stop').addEventListener('click', () => stopAtNearestStation('Движение остановлено'));
+            $('resetError').addEventListener('click', () => { if (s.power && ['error', 'crash'].includes(s.status)) { s.status = 'idle'; save(); render(); } });
+            $('simulateError').addEventListener('click', () => { if (s.power) interrupt('error'); });
+            $('simulateCrash').addEventListener('click', () => { if (s.power) interrupt('crash'); });
+            $('volume').value = s.volume; $('volumeOutput').textContent = `${Math.round(s.volume * 100)}%`;
+            $('volume').addEventListener('input', event => {
+                s.volume = Number(event.target.value);
+                $('volumeOutput').textContent = `${Math.round(s.volume * 100)}%`; save();
+            });
+
+            if (s.trip) updateTrip(Date.now(), false);
+            applyMapView();
+            save(); render();
+            let lastSaveAt = Date.now();
+            function tick() {
+                const now = Date.now();
+                if (activeTrack >= 0) updateAudio(now);
+                if (s.trip) {
+                    updateTrip(now, true);
+                    if (s.trip) $('robot').setAttribute('transform', `translate(${s.position.x} ${s.position.y})`);
+                    if (now - lastUiUpdate > 150 || !s.trip) { render(); lastUiUpdate = now; }
+                    if (now - lastSaveAt > 1000) { save(); lastSaveAt = now; }
+                }
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateAudio(); updateTrip(); render(); } });
+            window.addEventListener('pagehide', () => { updateTrip(Date.now(), false); save(); });
+            setTimeout(() => { $('splash').classList.add('hide'); setTimeout(() => $('splash').hidden = true, 240); }, 650);
+        }
+    </script>
+</body>
+
+</html>
